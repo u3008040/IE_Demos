@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How do machines decide? · Live demos</title>
+<style>
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#1c2530;background:#f5f3ef;color-scheme:light;--ink:#1c2530;--muted:#5e6b78;--paper:#fff;--maroon:#6e1f3d;--gold:#c8a35a;--violet:#5a4fa0;--blue:#315b8a;--teal:#197a83;--orange:#c7881c;--accent:var(--violet);--pale:#edebf6;--rule:#d9d3c9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}
+body[data-scene=attention]{--accent:var(--maroon);--pale:#f3e8ec}body[data-scene=compute]{--accent:var(--blue);--pale:#e3edf6}body[data-scene=warehouse]{--accent:var(--teal);--pale:#dff0f0}body[data-scene=delivery]{--accent:var(--orange);--pale:#fbefdb}
+header{background:var(--maroon);color:white;display:flex;align-items:center;justify-content:space-between;padding:11px max(20px,calc((100vw - 1248px)/2));gap:18px;border-bottom:3px solid var(--gold)}header strong{font-size:1.1rem;letter-spacing:.005em}header small{color:#f1e4ea;font-size:.89rem}
+main{width:min(1248px,96%);margin:0 auto 24px}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 0 0}nav a{border-radius:9px;background:#fff;color:#374461;text-decoration:none;font-size:1rem;font-weight:700;padding:9px 12px;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}nav a::before{content:"";background:var(--tab);width:.64em;height:.64em;flex:none;border-radius:50%}nav a:nth-child(1){--tab:var(--violet)}nav a:nth-child(2){--tab:var(--maroon)}nav a:nth-child(3){--tab:var(--blue)}nav a:nth-child(4){--tab:var(--teal)}nav a:nth-child(5){--tab:var(--orange)}nav a[aria-current=page]{color:white;background:var(--tab);border-color:var(--tab)}nav a[aria-current=page]::before{background:white}
+.intro,.screens,.motionstrip,.movie-tools{display:flex;align-items:center;gap:8px}.intro{justify-content:space-between;gap:15px;padding:14px 0 11px}.intro p{margin:5px 0 0;color:var(--muted);font-size:clamp(1rem,1.35vw,1.14rem)}h1{font-size:clamp(1.7rem,2.8vw,2.5rem);margin:0;line-height:1.06;letter-spacing:-.03em}.screens{flex-shrink:0}
+button{font:inherit;font-size:.94rem;font-weight:650;padding:8px 12px;border:1px solid #b9c4d1;border-radius:7px;background:white;color:var(--ink);cursor:pointer;line-height:1.25;transition:background .15s,border-color .15s,box-shadow .15s}button:hover:not(:disabled),nav a:hover:not([aria-current=page]){background:var(--pale);border-color:var(--accent)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e59316;outline-offset:3px}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover:not(:disabled){background:var(--accent);box-shadow:0 0 0 2px var(--pale)}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--pale);box-shadow:inset 0 -2px var(--accent)}button:disabled{opacity:.48;cursor:not-allowed}
+figure{margin:0;overflow:hidden;border:1px solid #bbc6d2;border-radius:13px;background:#10283d}canvas{display:block;width:100%;height:auto;aspect-ratio:1020/340;background:#10283d}.result{background:var(--pale);border-left:5px solid var(--accent);padding:11px 16px;font-weight:650;color:#192a40;line-height:1.32;font-size:clamp(1rem,1.28vw,1.16rem);min-height:45px}.toolbar{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;padding:10px 0 3px}.group{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px;background:white;border:1px solid var(--rule);border-radius:9px;padding:4px 6px}.group>span{padding:0 3px 0 2px;font-weight:670;font-size:.84rem;color:var(--muted)}.group button{padding:6px 10px;border-color:#ccd5df}.toolbar>.primary{font-size:1rem}.motionstrip{justify-content:space-between;margin-top:8px;flex-wrap:wrap}.movie-tools button,.screens button{color:#35475d;background:transparent;padding:6px 10px;border-color:#c3cdda}.movie-tools>span{font-size:.85rem;color:#526279;font-weight:650}
+figure.chart{margin-top:10px;background:#fff;border-color:var(--rule)}figure.chart canvas{aspect-ratio:1020/200;background:#fff}figure.chart figcaption{padding:7px 16px 9px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--rule);background:#faf8f5}
+details{margin-top:8px;background:white;border:1px solid var(--rule);border-radius:9px;padding:10px 14px}summary{cursor:pointer;font-weight:650;width:fit-content}small.note{display:block;color:var(--muted);margin:7px 0}pre{font:clamp(.88rem,1.35vw,1.08rem)/1.5 Consolas,monospace;white-space:pre-wrap;margin:.2em 0}pre span{display:block;border-left:3px solid transparent;padding-left:10px}pre .active{background:var(--pale);border-color:var(--accent);font-weight:bold}footer{font-size:.85rem;color:var(--muted);line-height:1.25}
+@media(min-width:651px) and (max-height:850px){header{padding-top:6px;padding-bottom:6px}nav{padding-top:7px}nav a{padding:7px}.intro{padding:6px 0}h1{font-size:clamp(1.4rem,2.3vw,2rem)}.toolbar{gap:5px;padding-top:7px}figure{margin-left:auto;margin-right:auto}figure:not(.chart){max-width:min(100%,111vh)}figure.chart{max-width:min(100%,105vh);margin-top:7px}.result{min-height:38px;padding:7px 14px}}
+@media(max-width:790px){.screens{align-items:flex-end;flex-direction:column;gap:3px}.screens button{font-size:.8rem;padding:5px 8px}.toolbar{gap:5px}.group{padding:3px}.group button{padding:6px 7px}}
+@media(max-width:650px){main{width:96%}header{padding:8px 12px}header small{display:none}nav{grid-template-columns:1fr 1fr 1fr;gap:3px;padding-top:6px}nav a{padding:7px;font-size:.84rem}h1{font-size:1.5rem}.intro{padding:10px 0;align-items:flex-start}.intro p{font-size:.94rem}.toolbar>.group{max-width:100%}.result{min-height:46px;padding:8px 10px}.movie-tools{flex-wrap:wrap}canvas{height:auto;aspect-ratio:1020/370}figure.chart canvas{aspect-ratio:1020/230}footer{font-size:.8rem}.motionstrip{gap:6px}.toolbar button{min-height:32px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<header><strong>How do machines decide?</strong><small>American University of Sharjah · Industrial Engineering</small></header>
+<main>
+<nav aria-label="Choose a demonstration"><a href="#robot">Robot vision</a><a href="#attention">ChatGPT</a><a href="#compute">CPU / GPU</a><a href="#warehouse">Warehouse</a><a href="#delivery">Delivery</a></nav>
+<section aria-labelledby="title">
+<div class="intro"><div><h1 id="title"></h1><p id="question"></p></div><div class="screens"><button id="reset">Reset scene</button><button id="fullscreen">Full screen</button></div></div>
+<figure><canvas id="screen" width="1020" height="340" role="img"></canvas><figcaption id="result" class="result" role="status" aria-live="polite"></figcaption></figure>
+<div id="actions" class="toolbar" role="group" aria-label="Experiment controls"></div>
+<figure id="chartFig" class="chart" hidden><canvas id="chart" width="1020" height="200" role="img"></canvas><figcaption id="chartNote"></figcaption></figure>
+<div class="motionstrip"><div class="movie-tools"><span>Playback</span><button id="pause" disabled>Pause</button><button id="step" disabled>Step forward</button><button id="speed">Speed 1×</button></div><footer id="foot"></footer></div>
+<details id="codePanel" hidden><summary>Show the code</summary><small class="note"></small><pre></pre></details>
+</section></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), cv=el('screen'), chartCv=el('chart');
+let ctx=cv.getContext('2d');
+const mainCtx=ctx, chartCtx=chartCv.getContext('2d');
+const C={dark:'#10283d',frame:'#25455b',line:'#42657a',white:'#f3f7f7',muted:'#b1c5cd',yellow:'#ffca5c',cyan:'#70d9df',green:'#94dfae',red:'#ff907f',gold:'#c8a35a',ink:'#1c2530',slate:'#5e6b78',paper:'#ffffff'};
+let scene='robot',state={},frame=0,progress=0,active=false,draw,chartDraw=null;
+const scenes={
+ robot:['Can the arm find the box?','Move the parcel. Compare a saved movement with a pickup guided by a trainable colour detector.'],
+ attention:['How does ChatGPT finish your sentence?','Step through what happens inside. Then change one word and watch the guess change.'],
+ compute:['Who finishes the inspection first?','Assign an inspection job yourself, then test a prediction based on earlier jobs.'],
+ warehouse:['Wait for the forklift or take the detour?','Both vehicles start together. Both give the working forklift right of way.'],
+ delivery:['Who gets the first delivery?','The school reception closes 5 minutes after the van leaves. Which route would you choose?']
+};
+let playback=null,paused=false,playbackRate=1;
+function refreshPlayback(){
+  el('pause').disabled=!playback;
+  el('step').disabled=!playback;
+  el('pause').textContent=paused?'Resume':'Pause';
+  el('speed').textContent='Speed '+playbackRate+'×';
+}
+function stop(){
+  cancelAnimationFrame(frame);
+  playback=null;
+  active=false;
+  paused=false;
+  progress=0;
+  refreshPlayback();
+}
+function showMoment(p){
+  const current=playback;
+  if(!current)return;
+  progress=Math.max(0,Math.min(1,p));
+  current.paint(progress);
+  if(progress===1 && playback===current){
+    playback=null;
+    active=false;
+    paused=false;
+    cancelAnimationFrame(frame);
+    refreshPlayback();
+    current.done();
+  }
+}
+function nextMoment(now){
+  if(!playback||paused)return;
+  const elapsed=Math.max(0,now-playback.lastTime);
+  playback.lastTime=now;
+  showMoment(progress+elapsed*playbackRate/playback.duration);
+  if(playback && !paused)frame=requestAnimationFrame(nextMoment);
+}
+function animate(seconds,paint,done){
+  stop(); active=true;
+  playback={paint,done,duration:seconds*1000,lastTime:performance.now()};
+  refreshPlayback();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||seconds<=0){showMoment(1);return;}
+  showMoment(0);frame=requestAnimationFrame(nextMoment);
+}
+el('pause').onclick=()=>{
+  if(!playback)return;
+  paused=!paused;cancelAnimationFrame(frame);
+  if(!paused){playback.lastTime=performance.now();frame=requestAnimationFrame(nextMoment);}
+  refreshPlayback();
+};
+el('step').onclick=()=>{
+  if(!playback)return;
+  paused=true;cancelAnimationFrame(frame);showMoment(progress+.125);refreshPlayback();
+};
+el('speed').onclick=()=>{playbackRate=playbackRate===1?.5:playbackRate===.5?2:1;refreshPlayback();};
+el('fullscreen').hidden=!document.fullscreenEnabled;
+el('fullscreen').onclick=async()=>{
+  try { if(document.fullscreenElement)await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch { message('Full screen is unavailable in this window. The experiment still runs here.'); }
+};
+document.addEventListener('fullscreenchange',()=>{el('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
+function message(text){el('result').textContent=text}
+function chartNote(text){el('chartNote').textContent=text}
+function updateActions(content){const panel=el('actions'),old=panel.contains(document.activeElement)?document.activeElement:null;
+  const focusName=old && (old.getAttribute('aria-label') || old.textContent);
+  panel.replaceChildren(...content);
+  if(focusName){const match=[...panel.querySelectorAll('button')].find(b=>!b.disabled && (b.getAttribute('aria-label')||b.textContent)===focusName);if(match)match.focus({preventScroll:true});}}
+function button(text,fn,primary=false,pressed=null){const b=document.createElement('button');b.textContent=text;if(primary)b.className='primary';if(pressed!==null)b.setAttribute('aria-pressed',String(pressed));b.onclick=fn;return b}
+function group(label,...buttons){const g=document.createElement('div');g.className='group';if(label){const s=document.createElement('span');s.textContent=label;g.append(s)}g.append(...buttons);return g}
+function codePanel(note,rows){const panel=el('codePanel');panel.hidden=!rows;panel.open=false;if(!rows)return;panel.querySelector('small').textContent=note;const pre=panel.querySelector('pre');pre.replaceChildren();for(const row of rows){const s=document.createElement('span');s.textContent=row;pre.append(s);}}
+function codeActive(idx){document.querySelectorAll('#codePanel pre span').forEach((s,i)=>s.classList.toggle('active',idx===i));}
+function line(x,y,X,Y,color,width=2,dash=[]){ctx.save();ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineWidth=width;ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.restore()}
+function box(x,y,w,h,color,r=0){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function txt(str,x,y,size=18,color=C.white,align='left',bold=false){ctx.fillStyle=color;ctx.font=(bold?'650 ':'500 ')+size+'px "Segoe UI",Arial,sans-serif';ctx.textAlign=align;ctx.fillText(str,x,y)}
+function begin(canvas=cv,W=1020,H=340,bg=C.dark){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);const s=Math.min(canvas.width/W,canvas.height/H);ctx.setTransform(s,0,0,s,(canvas.width-W*s)/2,(canvas.height-H*s)/2)}
+// The chart panel sits under the layout. It is a separate, light sheet so the layout above never changes into a chart.
+function drawChart(){
+  const fig=el('chartFig');
+  if(!chartDraw){fig.hidden=true;return;}
+  fig.hidden=false;
+  ctx=chartCtx;begin(chartCv,1020,200,C.paper);chartDraw();ctx=mainCtx;
+}
+function grid(){for(let x=0;x<1020;x+=34)line(x,0,x,340,'#19374b',1);for(let y=0;y<340;y+=34)line(0,y,1020,y,'#19374b',1)}
+function tag(t,x,y,col=C.cyan){txt(t,x,y,15,col,'left',true)}
+function parcel(x,y,size=33){box(x-size/2,y-size,size,size,C.yellow,3);box(x-3,y-size,6,size*.37,'#88621e');line(x-size*.39,y-5,x-size*.14,y-5,'#866121',2)}
+function sceneLoad(){const key=location.hash.substring(1);scene=Object.hasOwn(scenes,key)?key:'robot';stop();state={};chartDraw=null;document.body.dataset.scene=scene;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+scene?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));el('title').textContent=scenes[scene][0];el('question').textContent=scenes[scene][1];cv.setAttribute('aria-label',scenes[scene][0]);codePanel('',null);el('foot').textContent={robot:'Synthetic camera · Local colour classifier',attention:'Illustrative token numbers and probabilities · A tiny stand-in for a real model'}[scene]||'Classroom simulation · Illustrative times';({robot:robotStart,attention:attentionStart,compute:computeStart,warehouse:warehouseStart,delivery:deliveryStart})[scene]()}
+
+// ===================== ROBOT VISION =====================
+// Camera frames are synthetic. The detector receives pixels and labelled examples only.
+const RCAM = {w:41,h:19, warm:[[255,182,55],[249,173,59],[255,189,73]],
+  cool:[[210,105,239],[222,118,245],[209,107,238]], background:[[34,63,84],[48,86,102],[68,129,145]]};
+function robotCentre(samples) {
+  return [0,1,2].map(k=>samples.reduce((sum,colour)=>sum+colour[k],0)/samples.length);
+}
+function robotFrame() {
+  const frame = [];
+  const bx=24+state.dx*5, by=9-state.dy*5;
+  const colours=state.violet ? RCAM.cool : RCAM.warm;
+  for(let y=0;y<RCAM.h;y++){
+    for(let x=0;x<RCAM.w;x++){
+      const parcel=Math.abs(x-bx)<=1 && Math.abs(y-by)<=1;
+      const swatch=(x+2*y)%3;
+      frame.push(parcel?colours[swatch]:RCAM.background[(x%10===0||y%6===0)?2:(x+y)%2]);
+    }
+  }
+  return frame;
+}
+function robotLocate(frame, models) {
+  let sx=0,sy=0,count=0;
+  const bg=robotCentre(RCAM.background);
+  const dist=(a,b)=>a.reduce((sum,v,k)=>sum+(v-b[k])**2,0);
+  frame.forEach((pixel,i)=>{
+    const near=Math.min(...models.map(sample=>dist(pixel,sample)));
+    if(near<45**2 && near<dist(pixel,bg)){
+      sx+=i%RCAM.w;sy+=Math.floor(i/RCAM.w);count++;
+    }
+  });
+  return count>=5 ? {x:sx/count,y:sy/count,count} : null;
+}
+function robotStart(){
+  state={dx:0,dy:0,violet:false,models:[robotCentre(RCAM.warm)],taughtViolet:false,
+    mode:'idle',stage:0,p:0,estimate:null,frame:null,hit:false};
+  codePanel('Simplified camera-guided pickup · steps light up as the arm runs',['frame = camera.read()','target = detector.locate(frame)','if target is None: arm.hold()','else: arm.pick(target)']);
+  draw=robotDraw;robotPrepare('Move the box with the arrows. Try both pickup methods at the same spot.');
+}
+function robotPrepare(note){
+  stop(); Object.assign(state,{mode:'idle',stage:0,p:0,estimate:null,hit:false,frame:robotFrame()});
+  robotTools();draw();message(note);
+}
+function robotMove(dx,dy){
+  state.dx=Math.max(-2,Math.min(2,state.dx+dx));state.dy=Math.max(-1,Math.min(1,state.dy+dy));
+  robotPrepare('Box moved. Will the arm find it at this spot? Compare Taught pickup and Camera-guided pickup.');
+}
+function robotTools(){
+  const arrows=[['←',-1,0,'left'],['→',1,0,'right'],['↑',0,1,'up'],['↓',0,-1,'down']].map(([glyph,dx,dy,direction])=>{
+    const b=button(glyph,()=>robotMove(dx,dy));b.setAttribute('aria-label','Move box '+direction);b.title='Move box '+direction;
+    b.disabled=Math.abs(state.dx+dx)>2 || Math.abs(state.dy+dy)>1;return b;
+  });
+  const colour=button(state.violet?'Use yellow box':'Use violet box',()=>{
+    state.violet=!state.violet;robotPrepare('Same shape and location, different colour. Try the camera again.');
+  });
+  const teach=button('Teach this colour',()=>{
+    // The visitor labels this object's centre. Use three labelled pixels from
+    // the same frame that detection sees, never the simulation's colour table.
+    const labelledX=24+state.dx*5,labelledY=9-state.dy*5,frame=robotFrame();
+    const examples=[-1,0,1].map(offset=>frame[labelledY*RCAM.w+labelledX+offset]);
+    state.models.push(robotCentre(examples));state.taughtViolet=true;
+    robotPrepare('Three labelled violet samples added. Try Camera-guided pickup again at the same location.');
+  });
+  teach.disabled=!state.violet||state.taughtViolet;
+  updateActions([group('Move box',...arrows),group('Try',button('Taught pickup',()=>robotRun('fixed')),button('Camera-guided pickup',()=>robotRun('camera'),true)),group('Training',colour,teach)]);
+}
+function robotRun(mode){
+  const frame=robotFrame();
+  const estimate=mode==='camera'?robotLocate(frame,state.models):{x:24,y:9};
+  const hit=Boolean(estimate && Math.hypot(estimate.x-(24+5*state.dx),estimate.y-(9-5*state.dy))<1.2);
+  Object.assign(state,{mode,p:0,estimate,frame,hit});
+  message(mode==='fixed'?'Replaying the saved arm position.':'Reading pixels, matching trained colours and estimating the centre.');
+  animate(2.05,p=>{state.p=p;draw()},()=>{
+    if(mode==='fixed')message(hit?'Pickup succeeded at the taught spot. Move the box and replay the same movement.':'Miss. The arm went to the saved spot. Try Camera-guided pickup without moving the box.');
+    else if(estimate)message('Pickup succeeded. '+estimate.count+' pixels matched a trained parcel colour. Their centre became the new gripping target.');
+    else message('The detector found too few matching pixels, so the arm held still. Label this colour with Teach this colour and retry.');
+  });
+}
+function robotMap(cx,cy){return [38+(cx+.5)*645/41,54+(cy+.5)*226/19];}
+function robotDraw(){
+  begin();const p=state.p;
+  // The work surface is shown from above so all four movements stay on the table.
+  box(15,12,686,313,'#172842',13);box(34,48,652,238,'#203d56',8);
+  for(let x=44;x<682;x+=28)line(x,54,x,280,'#2c4c60',1);
+  for(let y=58;y<280;y+=23)line(40,y,678,y,'#2c4c60',1);
+  tag('ROBOT CELL  /  TOP VIEW',39,37,'#71e4cf');
+  const taught=robotMap(24,9),truth=robotMap(24+state.dx*5,9-state.dy*5);
+  ctx.save();ctx.strokeStyle='#71dfd0';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.strokeRect(taught[0]-24,taught[1]-21,48,42);ctx.restore();
+  const trained=state.taughtViolet?'yellow + violet':'yellow only';
+  txt('Saved target: dashed square',42,311,16,'#9adad4');
+  txt('Training: '+trained,677,311,16,'#e1ebf7','right');
+  const mode=state.mode, cam=mode==='camera';
+  const estimate=state.estimate;
+  const detected=estimate?robotMap(estimate.x,estimate.y):null;
+  const reach=estimate?Math.max(0,Math.min(1,(p-(cam?.42:.09))/(cam?.39:.60))):0;
+  const smooth=reach*reach*(3-2*reach);
+  const rest=[260,110],target=detected||rest;
+  const tx=rest[0]+(target[0]-rest[0])*smooth, ty=rest[1]+(target[1]-rest[1])*smooth;
+  const lifted=(state.hit && p>.82)?Math.min(1,(p-.82)/.18):0;
+  const parcelColour=state.violet?'#d568f1':'#ffb642';
+  const [px,py]=truth;
+  box(px-23+4,py-18+5,45,37,'#172e40',5);
+  box(px-22,py-18-4*lifted,44,36,parcelColour,4);
+  box(px-3,py-18-4*lifted,7,36,state.violet?'#f1baff':'#ffe29b');
+  if(cam && p>.38 && detected){
+    ctx.strokeStyle='#5bffb1';ctx.lineWidth=2;ctx.strokeRect(detected[0]-28,detected[1]-24,56,48);
+  }
+  const bx=82,by=215,jx=110+(tx-245)*.50,jy=86+Math.max(0,ty-100)*.19;
+  box(bx-31,by-21,60,43,'#18323f',8);box(bx-26,by-18,52,37,'#587087',7);
+  line(bx,by,jx,jy,'#101c30',23);line(jx,jy,tx,ty,'#101c30',18);
+  line(bx,by,jx,jy,'#ff7664',17);line(jx,jy,tx,ty,'#ff9e63',12);
+  [[bx,by,12],[jx,jy,11],[tx,ty,7]].forEach(([x,y,r])=>{dot(x,y,r,'#112d43');dot(x,y,r*.57,'#62dbdb');});
+  const pinch=state.hit && p>.80?19:27;
+  line(tx,ty-3,tx,ty-23, C.white,3);line(tx-pinch,ty-22,tx+pinch,ty-22,C.white,3);
+  for(const side of [-1,1])line(tx+side*pinch,ty-22,tx+side*pinch,ty+9,C.white,3);
+  // Show the exact low-resolution pixel frame supplied to the colour detector.
+  box(713,12,292,313,'#182945',13);tag('CAMERA FEED',732,39,'#a7baff');
+  const camera=state.frame;const x0=745,y0=54,pix=5.4;
+  camera.forEach((rgb,i)=>{ctx.fillStyle='rgb('+rgb.join(',')+')';ctx.fillRect(x0+(i%41)*pix,y0+Math.floor(i/41)*pix,pix+.25,pix+.25);});
+  if(cam&&p>=.38&&estimate){ctx.strokeStyle='#9effb9';ctx.lineWidth=2;ctx.strokeRect(x0+(estimate.x-1.65)*pix,y0+(estimate.y-1.65)*pix,4.3*pix,4.3*pix);}
+  const steps=mode==='fixed'?['Replay saved target',p>.65?(state.hit?'Gripped the box':'Reached empty space'):'Arm is moving']:
+    mode==='camera'?['1   Read camera image',p>.30?'2   '+(estimate?estimate.count+' pixels matched':'Too few matches'):'2   Match trained colour',p>.48?'3   '+(estimate?'Aim at estimated centre':'Hold position'):'3   Choose arm action']:['Move the box on the table.','Then choose a pickup.'];
+  steps.forEach((s,i)=>txt(s,732,195+i*39,17,i===steps.length-1?'#ffcc78':'#e6eef7','left',i===2));
+  codeActive(!cam?-1:p<.3?0:p<.48?1:estimate?3:2);
+  drawChart();
+}
+
+// ===================== CHATGPT: TOKENS, ATTENTION, NEXT WORD =====================
+// Everything here is hand-written to be predictable in a classroom. Token numbers follow a common
+// tokenizer where known; attention scores and probabilities are illustrative, not from a real model.
+const ATT={
+  prompt:['The','robot','could','not','VERB','the','box','because','it','was','too'],
+  verbs:['lift','reach','see'],
+  ids:{The:464,robot:9379,could:714,not:407,lift:10303,reach:3151,see:766,the:262,box:3091,because:780,it:340,was:373,too:1165,
+       heavy:4334,big:1263,large:1588,wide:3094,far:1290,high:1029,low:1877,close:1969,dark:3223,small:1402,bright:6016,late:2739,
+       '.':13,',':11,So:1406,It:632,A:317,Then:3244,they:484,an:281,we:356,engineer:11949,team:1074,worker:8383,manager:4706,
+       added:2087,called:1444,brought:3181,used:973,asked:1965,a:257,another:1194,two:734,second:1218,bigger:5749,stronger:7387,
+       'new':649,helper:31904,arm:3211,motor:5584,gripper:47688,hand:1021,moved:3888,lowered:15956,raised:4376,shelf:18316,rack:19127,
+       ladder:20327,light:1657,lamp:20450,camera:4676,torch:28034,'in':287,at:379,warehouse:20933,room:2119,corner:5228,aisle:44783,
+       to:284,'for':329,and:290,so:523,away:1497,up:510,down:866,closer:5699,lower:2793,there:612,here:994,that:326,its:663,
+       turned:2900,installed:6589,on:319,more:517,str:2536,aw:707,berry:8396},
+  // Which earlier words a word looks at. Keyed by position in the prompt (0 = The … 10 = too).
+  att:{
+    8:{lift:{6:.52,1:.31,4:.07,7:.05,3:.03,2:.01,0:.01},reach:{6:.49,1:.33,4:.08,7:.05,3:.03,2:.01,0:.01},see:{6:.45,1:.37,4:.08,7:.05,3:.03,2:.01,0:.01}},
+    10:{lift:{4:.33,6:.27,3:.15,8:.11,9:.06,1:.05,7:.03},reach:{4:.35,6:.26,3:.15,8:.11,9:.06,1:.04,7:.03},see:{4:.32,6:.25,3:.16,8:.12,9:.06,1:.06,7:.03}}
+  },
+  // Top-five guesses for each next position, for each verb.
+  chains:{
+    lift:[[['heavy',58],['big',14],['large',9],['wide',4],['far',3]],[['.',66],['for',15],['to',9],['and',6],['so',4]],[['So',38],['Then',24],['Later',12],['Eventually',9],['Afterwards',5]],[['the',71],['their',11],['an',8],['one',6],['that',4]],[['engineer',41],['robot',22],['team',12],['worker',9],['manager',6]],[['added',36],['brought',17],['attached',14],['bought',11],['used',8]],[['a',77],['the',11],['another',5],['one',4],['its',3]],[['second',52],['bigger',19],['stronger',11],['new',8],['helper',4]],[['arm',66],['motor',15],['gripper',8],['hand',6],['robot',5]],[['.',88],['to',5],['and',4],[',',2],['that',1]]],
+    reach:[[['far',46],['high',31],['low',7],['close',4],['heavy',3]],[['.',64],['away',16],['up',9],['for',7],['to',4]],[['So',38],['Then',24],['Later',12],['Eventually',9],['Afterwards',5]],[['the',71],['their',11],['an',8],['one',6],['that',4]],[['engineer',41],['robot',22],['team',12],['worker',9],['manager',6]],[['moved',34],['lowered',21],['raised',13],['replaced',12],['fixed',7]],[['the',69],['a',18],['its',6],['that',4],['this',3]],[['shelf',47],['box',23],['rack',12],['ladder',8],['arm',5]],[['.',74],['closer',11],['down',7],['up',5],['lower',2]]],
+    see:[[['dark',38],['small',22],['far',18],['bright',6],['late',4]],[['in',52],['inside',17],['around',11],['near',10],['within',6]],[['the',83],['that',7],['this',4],['our',3],['its',2]],[['warehouse',39],['room',24],['corner',14],['aisle',11],['factory',5]],[['.',86],[',',6],['and',4],['so',2],['to',1]],[['So',38],['Then',24],['Later',12],['Eventually',9],['Afterwards',5]],[['the',71],['their',11],['an',8],['one',6],['that',4]],[['engineer',41],['robot',22],['team',12],['worker',9],['manager',6]],[['added',36],['installed',19],['brought',13],['bought',11],['fitted',8]],[['a',70],['the',15],['one',7],['another',5],['its',2]],[['light',58],['lamp',17],['camera',14],['torch',6],['spotlight',3]],[['.',88],['to',5],['and',4],[',',2],['that',1]]]
+  }
+};
+const ATT_STEPS=['Words','Tokens','Attention','Guess'];
+function tokenId(w){if(ATT.ids[w]!==undefined)return ATT.ids[w];let h=0;for(const ch of w)h=(h*31+ch.charCodeAt(0))%40000;return 10000+h;}
+function attWords(){return ATT.prompt.map(w=>w==='VERB'?state.verb:w).concat(state.gen);}
+function attDist(){return ATT.chains[state.verb][state.gen.length]||null;}
+function attentionStart(){
+  state={step:0,verb:'lift',focus:8,gen:[],berry:false,p:1,chosen:null,prevDist:null};
+  codePanel('What one turn of ChatGPT looks like, in four lines · steps light up as you go',['tokens = tokenizer.encode(text)            # words become numbers','scores = attention(tokens)                # every word looks at the earlier words','probs  = next_word(scores)                # a score for every possible next word','tokens.append(choose(probs))              # write one word. Then do it all again']);
+  draw=attentionDraw;chartDraw=null;
+  attentionTools();draw();
+  message('Here is the start of a sentence. Press Next step to see what the model does with it.');
+}
+function attentionTools(){
+  const controls=[];
+  controls.push(group('Verb',...ATT.verbs.map(v=>button(v,()=>attVerb(v),false,state.verb===v))));
+  if(state.step>=2)controls.push(group('Which word is looking?',button('it',()=>attFocus(8),false,state.focus===8),button('too',()=>attFocus(10),false,state.focus===10)));
+  if(state.step===1)controls.push(group('Pieces of a word',button(state.berry?'Hide strawberry':'Try strawberry',()=>{state.berry=!state.berry;draw();message(state.berry?'"strawberry" is 10 letters but only 3 tokens: str · aw · berry. The model never sees the letters. That is why early ChatGPT counted two r\'s.':'Back to the sentence.');attentionTools();},false,state.berry)));
+  if(state.step<3)controls.push(button('Next step',attNext,true));
+  else{
+    const write=button('Write the next word',()=>attGenerate(false),true),dice=button('Roll the dice instead',()=>attGenerate(true));
+    write.disabled=dice.disabled=!attDist()||active;
+    controls.push(group('Generate',write,dice));
+  }
+  updateActions(controls);
+}
+function attVerb(v){
+  stop();Object.assign(state,{verb:v,gen:[],chosen:null,prevDist:null,p:1});attentionTools();draw();
+  message(state.step<2?'The verb is now "'+v+'". Keep stepping to see what changes.':state.step===2?'Same sentence, new verb. Look where the arrows go now.':'With "'+v+'", the top guess is "'+attDist()[0][0]+'". One word changed the whole guess.');
+}
+function attFocus(i){stop();state.focus=i;attentionTools();draw();message(i===8?'"it" looks back and asks: what am I about? Mostly the box, a bit the robot. It is not sure yet.':'"too" is the last word, so its view decides the next guess. It looks hardest at the verb and the box.');}
+function attNext(){
+  stop();state.step=Math.min(3,state.step+1);state.berry=false;
+  if(state.step===3)chartDraw=attentionChart;
+  attentionTools();draw();codeActive(state.step-1);
+  message(['','A computer cannot read. Every word, or piece of a word, becomes a number called a token. ChatGPT only ever sees the numbers.',
+    'Attention: each word looks back at the earlier words and scores how much each one matters. Thick arrow = high score. Try the other word, or change the verb.',
+    'From those scores it guesses the next word. The chart below shows its top five. Press Write the next word, and keep pressing.'][state.step]);
+  if(state.step===3)chartNote('Next word: the model\'s five best guesses for the word after the sentence, with its confidence. It writes one, then guesses again.');
+}
+function attGenerate(dice){
+  const dist=attDist();if(!dist||active)return;
+  let pick=dist[0],sure=dist[0][1]>=60;
+  if(dice&&!sure){const r=Math.random()*dist.reduce((s,d)=>s+d[1],0);let acc=0;for(const d of dist){acc+=d[1];if(r<=acc){pick=d;break;}}}
+  state.prevDist=dist;state.chosen=pick;state.gen.push(pick[0]);state.p=0;
+  attentionTools();codeActive(3);
+  message(dice?(sure?'The model was '+pick[1]+'% sure of "'+pick[0]+'", so the dice agreed. Rolling only matters when it hesitates.':'Dice: "'+pick[0]+'" ('+pick[1]+'%) instead of the top guess. Same model, different sentence. That is why two people never get the same answer.'):'Top guess: "'+pick[0]+'" ('+pick[1]+'%). The word joins the sentence and the model guesses again.');
+  animate(.55,p=>{state.p=p;draw()},()=>{
+    attentionTools();
+    if(!attDist())message('The model has no reason to stop. It would keep writing forever. Somebody has to press stop and check the answer: that somebody is an engineer.');
+  });
+}
+function attTiles(){
+  // Lay the tiles out in rows. Returns [{w,x,y,width,idx}]
+  ctx.font='650 16px "Segoe UI",Arial,sans-serif';
+  const words=attWords(),tiles=[];let x=40,y=150;
+  words.forEach((w,i)=>{
+    const width=Math.max(34,ctx.measureText(w).width+18);
+    if(x+width>690){x=40;y+=62;}
+    tiles.push({w,x,y,width,idx:i});x+=width+6;
+  });
+  return tiles;
+}
+function attentionDraw(){
+  begin();const step=state.step;
+  box(15,12,686,313,'#172842',13);
+  tag('STEP '+(step+1)+' / 4  ·  '+ATT_STEPS[step].toUpperCase(),39,37,'#f0cf7a');
+  txt('What the model sees',676,37,14,'#9fb3c8','right');
+  const tiles=attTiles(),n=ATT.prompt.length;
+  const weights=step>=2?ATT.att[state.focus][state.verb]:{};
+  // attention arrows first, so tiles sit on top
+  if(step>=2){
+    const f=tiles[state.focus];
+    for(const [k,w] of Object.entries(weights)){
+      const t=tiles[+k];if(!t)continue;
+      const x1=f.x+f.width/2,x2=t.x+t.width/2,y=f.y-2,mid=(x1+x2)/2,lift=Math.min(108,40+Math.abs(x1-x2)*.24);
+      ctx.save();ctx.globalAlpha=.3+.7*w;ctx.strokeStyle=C.gold;ctx.lineWidth=1+11*w;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x1,y);ctx.quadraticCurveTo(mid,y-lift,x2,y);ctx.stroke();ctx.restore();
+      if(w>=.1)txt(Math.round(w*100)+'%',mid,y-lift/2-6,13,'#ffe6a8','center',true);
+    }
+  }
+  tiles.forEach((t,i)=>{
+    const last=i===tiles.length-1&&state.gen.length&&state.p<1?state.p:1;
+    const scale=.7+.3*last,wd=t.width*scale,ht=34*scale,cx=t.x+t.width/2,cy=t.y+17;
+    const generated=i>=n,focus=step>=2&&i===state.focus,w=weights[i]||0;
+    box(cx-wd/2,cy-ht/2,wd,ht,generated?'#2f7d4f':focus?C.gold:'#2b4a63',6);
+    if(w>0){ctx.save();ctx.globalAlpha=.25+.75*w;ctx.strokeStyle=C.gold;ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(cx-wd/2,cy-ht/2,wd,ht,6);ctx.stroke();ctx.restore();}
+    txt(t.w,cx,cy+6,16,focus?C.ink:C.white,'center',true);
+    if(step>=1)txt(String(tokenId(t.w)),cx,t.y+52,12,generated?'#9fe0b9':'#9fb3c8','center');
+  });
+  if(step===1&&state.berry){
+    const parts=[['str',2536],['aw',707],['berry',8396]];let x=40;
+    txt('strawberry  →',x,290,16,'#ffe6a8','left',true);x+=118;
+    parts.forEach(([w,id])=>{const wd=ctx.measureText(w).width+18;box(x,268,wd,34,'#8a2a52',6);txt(w,x+wd/2,291,16,C.white,'center',true);txt(String(id),x+wd/2,320,12,'#9fb3c8','center');x+=wd+6;});
+    txt('10 letters, 3 tokens',x+14,291,15,'#9fb3c8');
+  }
+  txt(['11 words. The model has not done anything yet.','The numbers are the only thing the model receives.','Gold tile = the word that is looking  ·  thick arrow = high score','Green tiles = written by the model, one at a time'][step],42,311,15,'#9adad4');
+  // explanation panel
+  box(713,12,292,313,'#182945',13);tag('INSIDE THE MODEL',732,39,'#f0cf7a');
+  const lines=[['The sentence so far.','Press Next step.',''],
+    ['Each word becomes a','number: a token.','Even the full stop is one.'],
+    ['Each word looks back at','the earlier words and','scores them. That is attention.'],
+    ['Scores in, guesses out:','a list of possible next','words, each with a confidence.']][step];
+  lines.forEach((s,i)=>txt(s,732,86+i*26,17,i===0?C.white:'#dbe4ee','left',i===0));
+  const dist=attDist();
+  if(step===3){
+    txt(dist?'Words written by the model: '+state.gen.length:'Chain finished',732,196,15,'#9fe0b9');
+    txt('Next guess: '+(dist?'"'+dist[0][0]+'" '+dist[0][1]+'%':'—'),732,224,18,'#ffcc78','left',true);
+    txt('Generative = one word at a time.',732,266,15,'#9fb3c8');txt('Then look around, guess, repeat.',732,288,15,'#9fb3c8');
+  }else if(step===2){
+    const f=state.focus===8?'it':'too';
+    txt('"'+f+'" looks at:',732,196,15,'#9fe0b9');
+    Object.entries(weights).sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([k,w],i)=>{txt(attWords()[+k],745,226+i*28,17,C.white,'left',true);txt(Math.round(w*100)+'%',985,226+i*28,17,'#ffcc78','right',true);});
+  }else if(step===1){
+    txt('Example',732,196,15,'#9fe0b9');txt('robot → 9379',745,226,17,C.white);txt('box → 3091',745,254,17,C.white);txt('it → 340',745,282,17,C.white);
+  }else{
+    txt('Four steps:',732,196,15,'#9fe0b9');['1  words become tokens','2  words look at each other','3  guess the next word'].forEach((s,i)=>txt(s,745,226+i*28,16,'#dbe4ee'));
+  }
+  drawChart();
+}
+function attentionChart(){
+  const dist=attDist(),prev=state.prevDist,p=state.p;
+  tag('NEXT WORD  ·  TOP FIVE GUESSES',24,28,C.ink);
+  const after=attWords().slice(-7).join(' ').replace(/ ([.,])/g,'$1');
+  txt('after: "…'+after+'"',996,28,13,C.slate,'right');
+  if(!dist){txt('End of this example chain. Press Reset scene or change the verb to start again.',24,110,18,C.slate);return;}
+  const x0=170,maxW=700,y0=52,h=24,gap=5;
+  dist.forEach(([w,pct],i)=>{
+    const y=y0+i*(h+gap),grow=Math.min(1,p*1.6),len=maxW*pct/100*grow;
+    txt(w,x0-14,y+17,16,C.ink,'right',i===0);
+    box(x0,y,maxW,h,'#f1eee8',4);
+    box(x0,y,len,h,i===0?'#6e1f3d':'#c9a9b8',4);
+    txt(pct+'%',x0+len+10,y+17,14,C.ink,'left',i===0);
+  });
+  if(state.chosen&&prev&&p>=1)txt('just wrote: "'+state.chosen[0]+'"  ·  '+state.gen.length+' word'+(state.gen.length===1?'':'s')+' so far',996,50,13,'#2f7d4f','right',true);
+}
+
+// ===================== CPU / GPU =====================
+// Stored example measurements train a small piecewise-linear runtime predictor.
+const computeProfiles=[{images:1,cpu:4,gpu:1},{images:4,cpu:10,gpu:2},{images:8,cpu:18,gpu:4}];
+function computeEstimate(count,device) {
+  const right=computeProfiles.findIndex(row=>row.images>=count);
+  if(right<=0) return computeProfiles[0][device];
+  const low=computeProfiles[right-1],high=computeProfiles[right];
+  const fraction=(count-low.images)/(high.images-low.images);
+  return low[device]+fraction*(high[device]-low[device]);
+}
+function computeTimes(device){
+  const est=computeEstimate(state.images,device),wait=device==='gpu'?state.wait:0;
+  // Separate classroom simulator for observed times, including an optional surprise.
+  const measured=device==='cpu'?2+2*state.images:Math.ceil(state.images/2)+(state.slow?4:0);
+  return {est,wait,measured,predicted:wait+est,actual:wait+measured};
+}
+function computeStart(){
+  state={wait:0,images:1,slow:false,p:0,run:null,complete:false};
+  draw=computeDraw;chartDraw=null;computeTools();draw();message('Pick a workload. Dispatch it yourself or let the timing model choose. Race both to compare outcomes.');
+}
+function computeChange(field,value){
+  stop();Object.assign(state,{[field]:value,p:0,run:null,complete:false});
+  computeTools();draw();
+  const description=state.wait?'The GPU has 6 s of queued work.':'Both queues are empty.';
+  message(state.slow?'GPU slowdown is on. The predictor still uses its earlier training measurements. Which choice will hold up?':description+' Choose a dispatch for '+state.images+(state.images===1?' image.':' images.'));
+}
+function computeTools(){
+  updateActions([
+    group('Images',button('1 image',()=>computeChange('images',1),false,state.images===1),button('6 images',()=>computeChange('images',6),false,state.images===6)),
+    group('Queue',button('Free GPU',()=>computeChange('wait',0),false,state.wait===0),button('Busy GPU',()=>computeChange('wait',6),false,state.wait===6)),
+    group('Hardware',button('Slow GPU',()=>computeChange('slow',!state.slow),false,state.slow)),
+    group('Dispatch',button('Send to CPU',()=>computeDispatch('cpu')),button('Send to GPU',()=>computeDispatch('gpu')),button('Use prediction',()=>computeDispatch('model'),true),button('Race both',()=>computeDispatch('both')))
+  ]);
+}
+function computeDispatch(action){
+  const cpu=computeTimes('cpu'),gpu=computeTimes('gpu');
+  const route=action==='model'?(cpu.predicted<=gpu.predicted?'cpu':'gpu'):action;
+  state.run={action,route};state.p=0;state.complete=false;
+  const text=action==='model'?'The model estimates processing time. The dispatcher picks '+route.toUpperCase()+' for its smaller predicted finish time.':action==='both'?'Two alternative runs use the same job and queue. Watch for a difference between predicted and observed finish.':'You sent the job to the '+route.toUpperCase()+'.';
+  message(text);
+  animate(2.7,p=>{state.p=p;draw()},()=>{
+    state.complete=true;draw();
+    if(route==='both'){
+      const win=cpu.actual===gpu.actual?'Tie':cpu.actual<gpu.actual?'CPU wins':'GPU wins';
+      message(win+'. CPU finished at '+cpu.actual+' s and GPU at '+gpu.actual+' s.'+(state.slow?' The slowdown added 4 s beyond the trained GPU estimate.':' Both observed finish times match the timing model for this run.'));
+    }else{
+      const chosen=route==='cpu'?cpu:gpu;
+      const diff=chosen.actual-chosen.predicted;
+      message((action==='model'?'Prediction sent this job to ':'You chose ')+route.toUpperCase()+'. Predicted finish: '+chosen.predicted+' s. Observed finish: '+chosen.actual+' s. '+(diff?'The model missed the '+diff+' s slowdown. Race both to test the alternative.':'Race both to see how the other processor would do.'));
+    }
+  });
+}
+function computeDraw(){
+  begin();
+  const cpu=computeTimes('cpu'),gpu=computeTimes('gpu');
+  const run=state.run,finished=state.complete;
+  const running=(d)=>Boolean(run&&(run.route==='both'||run.route===d));
+  const clock=run?state.p*Math.max(running('cpu')?cpu.actual:0,running('gpu')?gpu.actual:0):0;
+  const max=Math.ceil(Math.max(8,cpu.predicted,gpu.predicted,running('gpu')?gpu.actual:0)/2)*2;
+  const x0=110,end=704,scale=(end-x0)/max;
+  box(12,12,706,315,'#182941',13);box(727,12,277,315,'#1d2847',13);
+  tag('INSPECTION DISPATCH',31,40,'#88e5d7');
+  txt(state.images+' image'+(state.images===1?'':'s'),696,40,20,'#f7c670','right',true);
+  for(let i=0;i<=max;i+=max>10?2:1){
+    const x=x0+i*scale;line(x,66,x,263,'#355268',1);txt(String(i),x,285,15,'#b6cddd','center');
+  }
+  txt('seconds after dispatch',402,309,15,'#b5c8d4','center');
+  for(const [d,t,y,col] of [['cpu',cpu,106,'#5ee4bf'],['gpu',gpu,196,'#b79aff']]){
+    txt(d.toUpperCase(),30,y+23,24,col,'left',true);
+    box(x0,y,(end-x0),31,'#243c54',4);
+    if(t.wait){
+      box(x0,y,t.wait*scale,31,'#745566',4);
+      for(let q=8;q<t.wait*scale-3;q+=12)line(x0+q,y+25,x0+q+3,y+7,'#b0808a',1);
+      txt('Queue',x0+t.wait*scale/2,y+21,15,'#fff0ed','center',true);
+    }
+    box(x0+t.wait*scale,y,t.est*scale,31,d==='cpu'?'#28675e':'#625081',4);
+    const span=running(d)?Math.min(t.measured,Math.max(0,clock-t.wait)):0;
+    if(span>0)box(x0+t.wait*scale,y,span*scale,31,col,4);
+    const px=x0+t.predicted*scale;
+    line(px,y-7,px,y+36,'#fff1b3',1.8,[3,3]);
+    const name=t.wait+' s wait + '+t.est+' s work';
+    txt(name,x0,y-11,16,'#dce8ed');
+    if(running(d) && clock+.001>=t.actual){
+      txt('Finished at '+t.actual+' s',x0,y+52,17,col,'left',true);
+    }
+  }
+  if(run){
+    const x=x0+clock*scale;line(x,65,x,258,'#fff2ad',2);
+    txt(clock.toFixed(1)+' s',Math.max(x0+15,Math.min(680,x)),62,16,'#fff2ad','center',true);
+  }
+  tag('TIMING MODEL',746,40,'#d2c4ff');
+  txt('Benchmark history',746,77,20,'#fff','left',true);
+  txt('Images',746,109,15,'#b4c7db');txt('CPU',859,109,15,'#7ce7d4','center');txt('GPU',947,109,15,'#c6b5ff','center');
+  computeProfiles.forEach((row,i)=>{
+    const y=137+i*26;txt(String(row.images),753,y,17,'#fff');txt(row.cpu+' s',859,y,17,'#fff','center');txt(row.gpu+' s',947,y,17,'#fff','center');
+  });
+  line(746,205,981,205,'#455875',1);txt('Predicted finish',746,232,16,'#d5dff0');
+  txt('CPU '+cpu.predicted+' s',746,266,21,'#79ebd0','left',true);txt('GPU '+gpu.predicted+' s',866,266,21,'#cebcff','left',true);
+  txt(run&&finished?'Run complete':state.images===6?'6 images: interpolate':'1 image: use benchmark',746,300,15,'#ffda88');
+  drawChart();
+}
+
+// ===================== SHARED MOTION HELPERS =====================
+function along(points,fraction){const sides=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1]));let d=Math.max(0,Math.min(1,fraction))*sides.reduce((a,b)=>a+b,0);for(let i=0;i<sides.length;i++){if(d<=sides[i]){const f=sides[i]?d/sides[i]:0;return points[i].map((v,j)=>v+f*(points[i+1][j]-v))}d-=sides[i]}return points[points.length-1]}
+function trail(points,color,width=3,dash=[]){points.slice(1).forEach((point,i)=>line(...points[i],...point,color,width,dash))}
+function rover(x,y,color,label){box(x-18,y-12,36,24,color,6);box(x-9,y-6,18,12,'#213747',2);for(const dx of [-15,9]){box(x+dx,y-14,7,4,'#071621',1);box(x+dx,y+10,7,4,'#071621',1)}if(label)txt(label,x,y-21,15,color,'center',true)}
+
+// ===================== WAREHOUSE =====================
+// The dispatch floor stays on screen in both views. The packing timeline is a separate chart below it.
+const unloadHistory = {1: [0, 1, 2], 8: [7, 8, 9]};
+function expectedWait() {
+  const past = unloadHistory[state.wait];
+  return past.reduce((sum, seconds) => sum + seconds, 0) / past.length;
+}
+function actualWait() { return state.wait + (state.hold ? 6 : 0); }
+function packStarts(){return [2,state.stations===1?7:3];}
+function packFinish(){return packStarts()[1]+5;}
+function warehouseStart() {
+  state = {mode:'route', wait:8, hold:false, selection:'', source:'', hasRun:false, p:0, stations:1};
+  el('question').textContent = 'Pick an aisle, ask for a forecast, then send both vehicles through the same shift.';
+  draw = warehouseDraw; chartDraw=null;
+  warehouseTools(); draw();
+  message('The direct aisle needs 6 s of driving. The detour needs 10 s. Watch the forklift before you choose.');
+}
+function warehouseTools() {
+  const pack = state.mode === 'pack';
+  const controls = [group('View',
+    button('Dispatch floor',()=>warehouseView('route'),false,!pack),
+    button('Add a second vehicle',()=>warehouseView('pack'),false,pack))];
+  if (pack) {
+    controls.push(group('Equipment', ...[1,2].map(n => button(n===1?'One packing station':'Two packing stations',()=>setStations(n),false,state.stations===n))),
+      button('Dispatch both totes',packRace,true));
+  } else {
+    controls.push(group('Forklift load',
+      button('Large load',()=>setBlocked(8),false,state.wait===8),
+      button('Small load',()=>setBlocked(1),false,state.wait===1),
+      button('Unexpected hold +6 s',toggleHold,false,state.hold)),
+    group('Pick a plan',
+      button('Take short aisle',()=>chooseAisle('short'),false,state.selection==='short'&&state.source==='you'),
+      button('Take detour',()=>chooseAisle('detour'),false,state.selection==='detour'&&state.source==='you'),
+      button('Use forecast',()=>chooseAisle('forecast'),false,state.source==='forecast')),
+    button('Race both routes',warehouseRace,true));
+  }
+  updateActions(controls);
+}
+function warehouseView(mode) {
+  stop(); Object.assign(state,{mode,p:0,hasRun:false});
+  chartDraw = mode==='pack' ? packingChart : null;
+  if(mode==='pack')chartNote('Timeline: when each tote enters a packing station and when its five seconds of packing end. Purple = waiting in the queue.');
+  warehouseTools(); draw();
+  if (mode==='pack') packRace(); else message('Choose a load and a dispatch plan. Both vehicles yield to the forklift.');
+}
+function setBlocked(wait) {
+  stop(); Object.assign(state,{wait,mode:'route',hold:false,selection:'',source:'',p:0,hasRun:false});
+  warehouseTools(); draw();
+  message('Comparable '+(wait===8?'large':'small')+' loads cleared in '+unloadHistory[wait].join(', ')+' s. What would you predict for this load?');
+}
+function toggleHold() {
+  stop(); Object.assign(state,{hold:!state.hold,p:0,hasRun:false}); warehouseTools(); draw();
+  message(state.hold ? 'A pallet needs a safety recheck. Add 6 s to the real wait. The historical forecast stays the same. Will its plan still win?' : 'The safety recheck is cleared. Only the ordinary unloading delay remains.');
+}
+function chooseAisle(choice) {
+  stop(); const forecast = choice==='forecast';
+  Object.assign(state,{p:0,hasRun:false,selection:forecast?(6+expectedWait()<=10?'short':'detour'):choice,source:forecast?'forecast':'you'});
+  warehouseTools();draw();
+  const name=state.selection==='short'?'short aisle':'detour';
+  message(forecast?'From three similar loads, mean wait = '+expectedWait()+' s. The planner compares '+(6+expectedWait())+' s with 10 s and selects the '+name+'. Race both to test it.':'Your choice: '+name+'. Run the same shift on both routes to see what you gain or lose.');
+}
+function warehouseRace() {
+  Object.assign(state,{mode:'route',hasRun:true,p:0}); warehouseTools();
+  message('The gold vehicle waits safely in the short aisle. The turquoise vehicle takes the longer open aisle.');
+  animate(3.5,p=>{state.p=p;draw()},()=>{
+    const direct=6+actualWait(), gap=Math.abs(direct-10);
+    const selected=state.selection==='short'?direct:10;
+    const verdict=state.selection?' '+(state.source==='forecast'?'Forecast plan':'Your plan')+' '+(selected===Math.min(direct,10)?'finished first.':'finished '+gap+' s after the winner.'):'';
+    message('Actual finish: short aisle '+direct+' s, detour 10 s.'+verdict+(state.hold?' The safety recheck added 6 s beyond the forecast.':''));
+  });
+}
+function setStations(n) {
+  stop(); Object.assign(state,{mode:'pack',stations:n,p:0,hasRun:false}); warehouseTools(); draw();
+  message('Two totes arrive at 2 s and 3 s. Each takes 5 s to pack. Predict when the second tote will finish, then press Dispatch both totes.');
+}
+function packRace() {
+  Object.assign(state,{mode:'pack',p:0,hasRun:true}); warehouseTools();
+  message('Watch the floor: both vehicles drive to packing. The chart below records when each tote enters a station and when its five seconds end.');
+  animate(3.2,p=>{state.p=p;draw()},()=>message(state.stations===1?'One station: A packs from 2–7 s, B from 7–12 s. B waited 4 s in the queue.':'Two stations: A packs from 2–7 s, B from 3–8 s. B waits 0 s and the last tote finishes at 8 s.'));
+}
+function warehouseDraw() {
+  begin();
+  const pack=state.mode==='pack';
+  const t=state.hasRun?state.p*(pack?packFinish():Math.max(10,6+actualWait())):0;
+  const direct='#ffd15a', open='#38e9dd', coral='#ff8f83';
+  box(14,12,671,315,'#112336',13); box(701,12,305,315,'#21314d',13);
+  tag('DISPATCH FLOOR',34,43,open); txt(t.toFixed(1)+' s',658,47,27,C.white,'right',true);
+  const a=[68,135],cross=[248,135],b=[608,135],turn1=[68,262],turn2=[608,262];
+  trail([a,b],'#334359',23);trail([a,turn1,turn2,b],'#244959',21);
+  trail([a,b],direct,!pack&&state.selection==='short'?5:2,[8,6]);
+  trail([a,turn1,turn2,b],open,!pack&&state.selection==='detour'?5:2,[8,6]);
+  const rackColors=['#765cc6','#3987a7','#bc9047','#368877'];
+  for(let col=0;col<5;col++) {
+    const x=118+col*93;box(x,176,72,38,'#44526e',3);
+    for(let j=0;j<3;j++){const fill=rackColors[(col+j)%rackColors.length];box(x+4+j*22,181,18,21,fill,2);line(x+6+j*22,185,x+18+j*22,185,'#f9fcff70',2);}
+    line(x,212,x+72,212,'#a3b5c8',3);
+  }
+  txt('Pickup',66,106,16,C.white,'center',true);txt('Packing',606,106,16,C.white,'center',true);
+  if(!pack){
+    const blocked=t<2+actualWait(),fx=284,fy=blocked?130:83;
+    box(fx-13,fy-12,26,22,coral,4);box(fx-6,fy-18,12,10,'#ffdeb7',2);
+    dot(fx-6,fy+10,4,'#0c1724');dot(fx+8,fy+10,4,'#0c1724');
+    line(fx+13,fy+2,fx+25,fy+2,coral,3);line(fx+13,fy+7,fx+25,fy+7,coral,3);
+    txt(blocked?'Unloading':'Aisle clear',340,87,16,blocked?coral:C.green);
+    const drive=Math.min(6,Math.min(t,2)+Math.max(0,t-2-actualWait()));
+    const [rx,ry]=along([a,cross,b],drive/6), [dx,dy]=along([[68,145],turn1,turn2,[608,145]],t/10);
+    rover(rx,ry-5,direct);rover(dx,dy+6,open);
+    tag('Short aisle · 6 s drive',44,305,direct);tag('Open detour · 10 s drive',348,305,open);
+    tag('DELAY FORECAST',720,43,'#daaafe');txt('3 similar past loads',720,76,18,C.white);
+    const past=unloadHistory[state.wait];
+    past.forEach((w,i)=>{box(722+i*80,92,66,40,'#463d70',7);txt(w+' s',755+i*80,119,20,'#f5ddff','center',true)});
+    txt('Mean wait',722,170,17,C.muted);txt(expectedWait()+' s',972,171,26,'#dcc0ff','right',true);
+    line(720,187,982,187,'#455772',1);
+    txt(state.hold?'Safety recheck: +6 s':'Ordinary unloading',722,216,18,state.hold?coral:C.green,'left',true);
+    const label=state.selection?(state.selection==='short'?'Short aisle':'Detour'):'Choose a route';
+    txt(state.source==='forecast'?'Forecast dispatch':state.source==='you'?'Your dispatch':'Dispatch choice',722,257,16,C.muted);
+    txt(label,722,293,25,state.selection==='short'?direct:open,'left',true);
+  }else{
+    // Second-vehicle view: the forklift has gone, both totes drive the short aisle and queue for packing.
+    txt('Aisle clear',340,87,16,C.green);
+    const starts=packStarts(),arrivals=[2,3],cols=[direct,open],names=['A','B'];
+    const stationAt=[[600,222],[652,222]],doneAt=[[468,292],[530,292]],waitAt=[[596,135],[548,135]];
+    for(let s=0;s<state.stations;s++){box(stationAt[s][0]-26,stationAt[s][1]-20,52,40,'#1f3a4c',6);line(stationAt[s][0]-26,stationAt[s][1]-20,stationAt[s][0]+26,stationAt[s][1]-20,'#5bb8c0',3);txt(String(s+1),stationAt[s][0]-20,stationAt[s][1]-6,12,'#9fd6da','left',true);}
+    txt(state.stations===1?'packing station':'packing stations',state.stations===1?stationAt[0][0]:(stationAt[0][0]+stationAt[1][0])/2,stationAt[0][1]+36,13,'#9fd6da','center');
+    tag(state.stations===1?'ONE PACKING STATION':'TWO PACKING STATIONS',44,305,'#5bb8c0');
+    names.forEach((name,i)=>{
+      const arr=arrivals[i],start=starts[i],station=state.stations===1?0:i;
+      let pos;
+      if(t<arr) pos=along([a,waitAt[0]],Math.max(0,(t-(arr-2))/2));
+      else if(t<start) pos=waitAt[i];
+      else if(t<start+.4) {const q=(t-start)/.4;pos=[waitAt[i][0]+(stationAt[station][0]-waitAt[i][0])*q,waitAt[i][1]+(stationAt[station][1]-waitAt[i][1])*q];}
+      else if(t<start+5) pos=stationAt[station];
+      else if(t<start+5.4) {const q=(t-start-5)/.4;pos=[stationAt[station][0]+(doneAt[i][0]-stationAt[station][0])*q,stationAt[station][1]+(doneAt[i][1]-stationAt[station][1])*q];}
+      else pos=doneAt[i];
+      if(t>=start&&t<start+5){const f=(t-start)/5;box(stationAt[station][0]-22,stationAt[station][1]+12,44,5,'#2b4a5c',2);box(stationAt[station][0]-22,stationAt[station][1]+12,44*f,5,cols[i],2);}
+      const parked=t>=start+5-1e-6;
+      rover(pos[0],pos[1]-(i?-6:5),cols[i],parked?'':'Tote '+name);
+      if(t>=arr&&t<start)txt('waiting '+(t-arr).toFixed(1)+' s ▶',pos[0]-24,pos[1]+5,13,'#ffb3a8','right',true);
+      if(parked){if(t<start+5.4)txt(name+' packed ✓ ▶',pos[0]-24,pos[1]+5,13,C.green,'right',true);else txt(name+' packed ✓',pos[0],pos[1]+26,13,C.green,'center',true);}
+    });
+    tag('PACKING',720,43,'#5bb8c0');
+    txt('Tote A arrives at 2 s',722,80,17,direct);txt('Tote B arrives at 3 s',722,106,17,open);
+    txt('Each tote takes 5 s to pack',722,136,17,C.white);
+    line(720,154,982,154,'#455772',1);
+    txt('Stations: '+state.stations,722,184,22,'#5bb8c0','left',true);
+    txt(t>=starts[1]?'B started packing at '+starts[1]+' s':'When can B start packing?',722,220,17,C.white);
+    txt(t>=starts[1]?'B waited '+(starts[1]-3)+' s':'B waiting: '+Math.max(0,Math.min(t,starts[1])-3).toFixed(1)+' s',722,248,17,starts[1]-3?'#ffb3a8':C.green,'left',true);
+    txt(t>=packFinish()?'Last tote finished at '+packFinish()+' s':'Last tote finished at: ?',722,290,19,'#ffcc78','left',true);
+  }
+  drawChart();
+}
+function packingChart() {
+  const starts=packStarts(),finish=packFinish(),t=state.hasRun?finish*state.p:0;
+  tag('PACKING TIMELINE',24,28,C.ink);txt(state.stations===1?'One workbench serves both totes.':'Two workbenches pack in parallel.',996,28,14,C.slate,'right');
+  const x=150,s=(990-x)/12;
+  for(let i=0;i<=12;i++){line(x+i*s,44,x+i*s,160,'#e4e0d8',1);if(i%2===0)txt(i+' s',x+i*s,182,13,C.slate,'center');}
+  [2,3].forEach((arr,i)=>{
+    const col=i?'#1c8597':'#c9941f',y=52+i*52,start=starts[i];
+    txt('Tote '+(i?'B':'A'),40,y+24,17,col,'left',true);
+    if(start>arr){box(x+arr*s,y,(start-arr)*s,34,'#d9c9ec',4);txt('queued '+(start-arr)+' s',x+(start+arr)*s/2,y+22,14,'#5a4fa0','center',true);}
+    box(x+start*s,y,5*s,34,'#e6e1d8',5);
+    const amount=Math.max(0,Math.min(t-start,5));if(amount)box(x+start*s,y,amount*s,34,col,5);
+    txt('Station '+(i&&state.stations===2?'2':'1')+' · 5 s',x+(start+2.5)*s,y+22,14,amount>2.5?C.paper:C.ink,'center',true);
+    dot(x+arr*s,y+42,4,col);txt('arrives',x+arr*s+8,y+46,11,C.slate);
+  });
+  line(x+t*s,40,x+t*s,165,'#b23a2e',2);
+}
+
+// ===================== DELIVERY =====================
+// The map stays on screen. The six-order comparison is a separate table below it.
+const places={Depot:[0,0],Café:[1,0],Library:[2,0],School:[0,3]},stops=['Café','Library','School'];
+function blocks(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);}
+function scoreDelivery(order,deadline) {
+  const route=[places.Depot], arrivals={};let distance=0;
+  for(const next of order) {
+    const a=route.at(-1), b=places[next];distance+=blocks(a,b);arrivals[next]=distance;
+    if(a[0]!==b[0] && a[1]!==b[1])route.push([b[0],a[1]]);
+    route.push(b);
+  }
+  return {order:[...order],arrivals,distance,route,onTime:arrivals.School<=deadline?3:2};
+}
+function deliveryPlan(first,deadline=state.deadline) {
+  const order=[first],left=stops.filter(name=>name!==first);
+  while(left.length){
+    const here=places[order.at(-1)];
+    left.sort((a,b)=>blocks(here,places[a])-blocks(here,places[b]));
+    order.push(left.shift());
+  }
+  return scoreDelivery(order,deadline);
+}
+function sixPlans(deadline) {
+  const all=[];
+  for(const first of stops)for(const second of stops){
+    if(first!==second)all.push(scoreDelivery([first,second,stops.find(s=>s!==first&&s!==second)],deadline));
+  }
+  return all;
+}
+function rankPlans(goal) {
+  return sixPlans(state.deadline).sort((a,b)=>
+    (goal==='ontime'?b.onTime-a.onTime:0)||a.distance-b.distance||a.arrivals.School-b.arrivals.School);
+}
+function deliveryStart() {
+  state={first:'Café',deadline:5,goal:'ontime',method:'manual',p:0,hasRun:false,compare:false};
+  state.plan=deliveryPlan(state.first);draw=deliveryDraw;chartDraw=null;
+  el('question').textContent='Dispatch the van yourself, then ask a route planner to score all six delivery orders.';
+  deliveryTools();draw();message('One block takes one minute. Only the school has a deadline. Pick the first stop for your route.');
+}
+function deliveryTools() {
+  updateActions([
+    group('First stop',...stops.map(s=>button(s,()=>setFirst(s),false,state.method==='manual'&&state.first===s))),
+    group('School closes',...[5,8].map(v=>button(v+' min',()=>setDeadline(v),false,state.deadline===v))),
+    group('Planner goal',button('Fewest blocks',()=>selectGoal('distance'),false,state.goal==='distance'),
+      button('Most on time',()=>selectGoal('ontime'),false,state.goal==='ontime')),
+    group('',button('Check 6 orders',compareRoutes,true),button('Drive this route',deliveryRace))
+  ]);
+}
+function setFirst(first) {
+  stop();Object.assign(state,{first,method:'manual',p:0,hasRun:false});
+  state.plan=deliveryPlan(first);deliveryTools();draw();
+  message('You chose '+first+' first. The van then visits the nearest remaining stop: '+state.plan.order.join(' → ')+'. Drive it or compare six orders.');
+}
+function setDeadline(deadline) {
+  stop();Object.assign(state,{deadline,p:0,hasRun:false});
+  state.plan=state.method==='planner'?rankPlans(state.goal)[0]:deliveryPlan(state.first);
+  deliveryTools();draw();
+  message('School now accepts parcels through minute '+deadline+'. '+(state.compare?'The planner has rescored all six orders against the new deadline. See the table below.':'Which plan meets the new deadline using the fewest blocks?'));
+}
+function selectGoal(goal) {
+  state.goal=goal;compareRoutes();
+}
+function compareRoutes() {
+  stop();Object.assign(state,{method:'planner',compare:true,p:0,hasRun:false});state.plan=rankPlans(state.goal)[0];
+  chartDraw=routeTable;chartNote('All six visit orders, scored by the planner. The map above shows the winner (row 1). Drive this route to replay it on the map.');
+  deliveryTools();draw();
+  const p=state.plan;
+  message('The planner evaluated six legal orders. '+(state.goal==='ontime'?'It maximizes on-time parcels, then minimizes distance.':'It minimizes distance.')+' Winner: '+p.order.join(' → ')+' ('+p.distance+' blocks, '+p.onTime+'/3 on time). The table below lists all six.');
+}
+function deliveryRace() {
+  Object.assign(state,{hasRun:true,p:0});deliveryTools();
+  message('Watch the van and the school deadline at minute '+state.deadline+'. All routes finish at their last stop.');
+  animate(3.7,p=>{state.p=p;draw()},()=>{
+    const r=state.plan;
+    message(r.order.join(' → ')+' · '+r.distance+' blocks · school arrival '+r.arrivals.School+' min · '+r.onTime+' of 3 parcels on time.');
+  });
+}
+function mapPos([x,y]){return [128+x*140,253-y*60];}
+function townBuilding(x,y,style) {
+  if(style===0){box(x,y,54,25,'#a75267',4);box(x-3,y-4,60,9,'#f39b81',3);[8,24,39].forEach(n=>box(x+n,y+6,8,9,'#ffe7a3',1));}
+  if(style===1){box(x,y-3,53,30,'#326783',3);for(let k=0;k<4;k++)box(x+5+k*11,y+2,7,10,'#98e1ed',1);}
+  if(style===2){box(x,y,55,23,'#96754b',3);box(x+2,y-4,51,7,'#d6a774',2);box(x+21,y+7,12,16,'#464866',1);}
+  if(style===3){dot(x+13,y+13,11,'#31795f');dot(x+28,y+9,12,'#46a877');dot(x+40,y+18,9,'#35855c');}
+}
+function deliveryDraw() {
+  begin();
+  const p=state.plan,t=state.hasRun?state.p*p.distance:0;
+  box(14,12,559,315,'#152d35',13);box(588,12,418,315,'#21314d',13);
+  tag('DELIVERY DISTRICT',33,41,'#71ded5');
+  for(let x=0;x<3;x++){const X=mapPos([x,0])[0];line(X,58,X,303,'#395964',12);}
+  for(let y=0;y<4;y++){const Y=mapPos([0,y])[1];line(54,Y,523,Y,'#395964',12);}
+  for(let col=0;col<3;col++)for(let row=0;row<3;row++)townBuilding(161+col*135,95+row*60,(col+row*2)%4);
+  trail(p.route.map(mapPos),'#ffc75e',4,[6,5]);
+  const pinColors={Depot:'#b8cce7',Café:'#ff977e',Library:'#70dfea',School:'#ddb0ff'};
+  Object.entries(places).forEach(([name,pt])=>{
+    const [x,y]=mapPos(pt);dot(x,y,10,'#162639');dot(x,y,6,pinColors[name]);
+    const length=name.length*9+17;
+    box(x-length/2,y+12,length,22,'#101f31',4);txt(name,x,y+28,15,pinColors[name],'center',true);
+  });
+  let remaining=t,position=p.route[0];
+  for(let i=1;i<p.route.length;i++){
+    const a=p.route[i-1],b=p.route[i],n=blocks(a,b);
+    if(remaining<=n){position=along([a,b],n?remaining/n:1);break;}remaining-=n;position=b;
+  }
+  rover(...mapPos(position),C.yellow);
+  tag(state.method==='planner'?'OPTIMIZED DISPATCH':'YOUR DISPATCH',610,45,'#c5a5ff');
+  txt(t.toFixed(1)+' min',610,105,43,C.white,'left',true);
+  txt('School closes at '+state.deadline+' min',610,143,21,'#b7dff8');
+  p.order.forEach((s,i)=>{
+    const arrived=t+.001>=p.arrivals[s],late=s==='School'&&p.arrivals.School>state.deadline,y=185+i*41;
+    dot(620,y-4,7,arrived?(late?C.red:C.green):'#415674');
+    txt((i+1)+'. '+s,641,y+2,20,C.white);
+    txt(arrived?p.arrivals[s]+' min'+(late?' · late':''):'—',977,y+2,18,arrived&&late?C.red:C.green,'right',true);
+  });
+  txt('Each block takes 1 min.',610,303,16,C.muted);
+  drawChart();
+}
+function routeTable() {
+  tag('ROUTE SEARCH  ·  ALL SIX ORDERS',24,28,C.ink);
+  txt('School closes at '+state.deadline+' min  ·  goal: '+(state.goal==='ontime'?'most on time':'fewest blocks'),996,28,14,C.slate,'right');
+  const plans=rankPlans(state.goal), left=24;
+  const headers=[['Visit order',left+46],['Blocks',560],['School arrival',700],['On time',860]];
+  for(const [label,x] of headers)txt(label,x,52,13,C.slate,x>500?'center':'left',true);
+  const current=state.plan.order.join('');
+  plans.forEach((p,i)=>{
+    const y=60+i*23,mine=p.order.join('')===current,bg=mine?'#f3e8ec':i%2?'#faf8f5':'#ffffff';
+    box(left,y,972,21,bg,4);
+    txt(String(i+1),left+16,y+15,14,i===0?'#2f7d4f':C.slate,'center',true);
+    txt(p.order.join(' → '),left+46,y+15,14,C.ink,'left',mine);
+    txt(String(p.distance),560,y+15,14,C.ink,'center',true);
+    txt(p.arrivals.School+' min',700,y+15,14,p.onTime===3?'#2f7d4f':'#b23a2e','center');
+    txt(p.onTime+' / 3',860,y+15,14,p.onTime===3?'#2f7d4f':'#b23a2e','center',true);
+    if(mine)txt('◀ on the map',996,y+15,13,'#6e1f3d','right',true);
+  });
+}
+document.addEventListener('keydown',e=>{
+  if(scene!=='robot'||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
+  const key={ArrowUp:'up',ArrowDown:'down',ArrowRight:'right',ArrowLeft:'left'}[e.key];
+  if(key){e.preventDefault();const arrow=document.querySelector('[aria-label="Move box '+key+'"]');if(arrow && !arrow.disabled)arrow.click();}
+});
+window.addEventListener('hashchange',sceneLoad);window.addEventListener('resize',()=>{if(draw)draw()});el('reset').addEventListener('click',sceneLoad);sceneLoad();
+</script></body></html>
